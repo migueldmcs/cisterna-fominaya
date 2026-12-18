@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reparar la cisterna Fominaya: fuga tras la descarga</title>
+<meta name="description" content="Guía interactiva paso a paso para arreglar una válvula de descarga Fominaya que sigue pasando agua a la taza después de tirar de la cadena.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3efe6; --paper:#fbf9f4; --ink:#1c2230; --muted:#5d6472; --line:#d9d2c3;
+    --water:#4f9fd0; --rust:#b4532a; --sed:#7a5532; --glow:#f0a326; --ok:#2f8a55; --bad:#c2412d;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.15;letter-spacing:-.01em;margin:0}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+  a{color:inherit}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+  /* Header */
+  header.hero{padding:40px 0 24px;border-bottom:1px solid var(--line)}
+  .kicker{color:var(--rust)}
+  .hero h1{font-size:clamp(2rem,4.4vw,3.4rem);margin:.35em 0 .3em;max-width:18ch}
+  .hero p.lead{font-size:1.1rem;color:var(--muted);max-width:62ch;margin:0}
+  .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+  .fact{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .fact .mono{color:var(--muted)}
+  .fact b{display:block;font-size:1.02rem;margin-top:4px;font-weight:600}
+  @media (max-width:760px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+  /* Stepper */
+  nav.steps{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .steps ol{list-style:none;margin:0;padding:10px 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .steps ol::-webkit-scrollbar{display:none}
+  .steps button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:7px 12px 7px 7px;border-radius:999px;white-space:nowrap;font-size:.9rem;font-weight:500;color:var(--muted);border:1px solid transparent;transition:background .2s,color .2s,border-color .2s}
+  .steps button:hover{background:var(--paper);color:var(--ink)}
+  .steps button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .steps .n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--paper);border:1px solid var(--line);font:600 .8rem "IBM Plex Mono",monospace;color:var(--ink)}
+  .steps button[aria-current="step"]{background:var(--ink);color:#fff}
+  .steps button[aria-current="step"] .n{background:var(--glow);border-color:var(--glow);color:var(--ink)}
+  .steps button.done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+  .progress{height:3px;background:var(--line)}
+  .progress i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
+
+  /* Stage */
+  .stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px;padding:28px 0 48px;align-items:start}
+  @media (max-width:900px){.stage{grid-template-columns:1fr}}
+  .diagram{position:sticky;top:76px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:14px;overflow:hidden}
+  @media (max-width:900px){.diagram{position:relative;top:0}}
+  .diagram svg{display:block;width:100%;height:auto;max-height:calc(100vh - 200px);margin:0 auto}
+  .diagram .hint{display:flex;justify-content:space-between;gap:10px;color:var(--muted);padding:2px 4px 8px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px;padding:10px 2px 2px;border-top:1px dashed var(--line);margin-top:6px}
+  .legend button{all:unset;cursor:pointer;font-size:.8rem;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;gap:6px}
+  .legend button:hover,.legend button:focus-visible,.legend button.hl{border-color:var(--glow);background:#fff4dd}
+  .legend .sw{width:10px;height:10px;border-radius:3px;border:1px solid rgba(0,0,0,.25)}
+
+  .tip{position:absolute;z-index:5;max-width:260px;background:var(--ink);color:#fff;border-radius:10px;padding:10px 12px;font-size:.86rem;line-height:1.4;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .tip.show{opacity:1;transform:none}
+  .tip b{display:block;font-family:Fraunces,serif;font-size:1rem;margin-bottom:2px}
+  .tip .tag{display:inline-block;margin-top:6px;font:600 .7rem "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;padding:2px 6px;border-radius:4px}
+  .tag.ok{background:var(--ok)} .tag.bad{background:var(--bad)} .tag.warn{background:var(--glow);color:var(--ink)}
+
+  /* Panel */
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:26px 26px 22px;min-height:420px}
+  .panel .mono{color:var(--rust)}
+  .panel h2{font-size:clamp(1.6rem,2.6vw,2.1rem);margin:.3em 0 .5em}
+  .panel .intro{color:var(--muted);margin:0 0 14px}
+  .panel ul.body{padding-left:0;list-style:none;margin:0 0 16px;display:grid;gap:10px}
+  .panel ul.body li{position:relative;padding-left:22px}
+  .panel ul.body li::before{content:"";position:absolute;left:4px;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--glow);transform:rotate(45deg)}
+  .callout{border-radius:12px;padding:12px 14px;margin:14px 0;font-size:.95rem;border:1px solid}
+  .callout.warn{background:#fff6e3;border-color:#f1cf86}
+  .callout.ok{background:#e9f5ee;border-color:#a9d8bb}
+  .callout.bad{background:#fbece8;border-color:#eab3a6}
+  .callout b{font-weight:600}
+
+  .checks{border-top:1px dashed var(--line);margin-top:18px;padding-top:14px}
+  .checks h3{font:600 .78rem "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+  .checks label{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:8px;cursor:pointer}
+  .checks label:hover{background:var(--bg)}
+  .checks input{appearance:none;flex:none;width:20px;height:20px;margin-top:2px;border:2px solid var(--muted);border-radius:6px;display:grid;place-items:center;cursor:pointer;transition:.15s}
+  .checks input:checked{background:var(--ok);border-color:var(--ok)}
+  .checks input:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+  .checks input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .checks input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.3)}
+
+  .choice{margin:16px 0 4px}
+  .choice p{margin:0 0 8px;font-weight:600}
+  .choice .btns{display:flex;flex-wrap:wrap;gap:8px}
+  .btn{all:unset;cursor:pointer;padding:10px 16px;border-radius:10px;font-weight:600;font-size:.92rem;border:1px solid var(--ink);transition:.15s;text-align:center}
+  .btn:hover{background:var(--ink);color:#fff}
+  .btn:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+  .btn.primary{background:var(--ink);color:#fff}
+  .btn.primary:hover{background:#000}
+  .btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .btn:disabled{opacity:.35;cursor:default}
+  .verdict{margin-top:10px}
+
+  .timer{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0;padding:14px;border-radius:12px;background:#efeafc;border:1px solid #cfc4f3}
+  .timer .clock{font:600 2rem "IBM Plex Mono",monospace;letter-spacing:.02em;min-width:5ch}
+  .timer small{display:block;color:var(--muted)}
+
+  .pager{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+
+  /* Text guide */
+  section.guide{border-top:1px solid var(--line);padding:48px 0 64px}
+  .guide-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+  .guide-head h2{font-size:clamp(1.8rem,3vw,2.4rem)}
+  .guide-grid{columns:2 380px;column-gap:28px}
+  .guide article{break-inside:avoid;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin:0 0 20px}
+  .guide article h3{font-size:1.3rem;margin:.2em 0 .5em}
+  .guide article .mono{color:var(--rust)}
+  .guide article ul{margin:0;padding-left:1.15em}
+  .guide article li{margin:.35em 0}
+  .guide article p{margin:.5em 0}
+  footer{color:var(--muted);font-size:.85rem;padding:0 0 40px}
+
+  /* SVG */
+  .part{cursor:pointer;transition:opacity .35s,filter .35s}
+  .part:focus{outline:none}
+  .part:focus-visible{filter:drop-shadow(0 0 3px var(--ink))}
+  svg.focusing .part:not(.hl){opacity:.4}
+  .part.hl{filter:drop-shadow(0 0 5px var(--glow)) drop-shadow(0 0 2px var(--glow))}
+  .part.hover{filter:drop-shadow(0 0 6px #3a8fd8)}
+  .anim{transition:transform .9s cubic-bezier(.65,0,.35,1),opacity .5s,fill .8s}
+  .water{transform-box:fill-box;transform-origin:50% 100%}
+  .float{transform-box:fill-box}
+  svg.s-empty .water{transform:scaleY(.025)}
+  svg.s-empty .float{transform:translateY(112px)}
+  .water{fill:#9c8a5e;fill-opacity:.55}
+  svg.s-clean .water{fill:var(--water);fill-opacity:.4}
+  svg.s-dye .water{fill:#6c4fd8;fill-opacity:.55}
+  .bowlwater{fill:#a4c9df;transition:fill .8s}
+  svg.s-dirtybowl .bowlwater{fill:#b9ad8d}
+  svg.s-lidoff .lid{transform:translateY(-40px);opacity:0}
+  svg.s-lifted .campana{transform:translateY(-92px)}
+  svg.s-lifted.s-turn .campana{animation:twist 2.4s ease-in-out .9s infinite}
+  @keyframes twist{0%,100%{transform:translateY(-92px) skewX(0)}50%{transform:translateY(-92px) skewX(-3deg)}}
+  .handle{transform-box:view-box;transform-origin:90px 420px}
+  svg.s-closed .handle{transform:rotate(90deg)}
+  svg.s-clean .sediment{opacity:0!important;pointer-events:none}
+  .leak,.drips{opacity:0;transition:opacity .4s}
+  svg.s-leak .leak{opacity:1}
+  svg.s-drip .drips{opacity:1}
+  .leak path{stroke-dasharray:5 9;animation:flow 0.9s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-28}}
+  .drips circle{animation:drip 1.6s ease-in infinite}
+  .drips circle:nth-child(2){animation-delay:.8s}
+  @keyframes drip{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(42px);opacity:0}}
+  .lbl{opacity:0;transition:opacity .4s;pointer-events:none}
+  .lbl.on{opacity:1}
+  .lbl rect{fill:var(--ink)}
+  .lbl text{fill:#fff;font:600 12px "IBM Plex Mono",monospace;letter-spacing:.02em}
+  .lbl.warn rect{fill:var(--glow)} .lbl.warn text{fill:var(--ink)}
+  .lbl.ok rect{fill:var(--ok)}
+  .lbl.bad rect{fill:var(--bad)}
+  .pulse{animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35}}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+  @media print{
+    nav.steps,.stage,.hero .facts,.no-print{display:none!important}
+    body{background:#fff}
+    .guide article{border-color:#999}
+    section.guide{border:0;padding-top:0}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="mono kicker">Guía de reparación · cisterna con descarga Fominaya</span>
+    <h1>La cisterna sigue soltando agua después de tirar de la cadena</h1>
+    <p class="lead">Después de descargar, el agua sigue pasando a la taza hasta que la cisterna se vuelve a llenar. Si pulsas otra vez y mantienes el botón, se corta. Casi siempre es suciedad entre la junta del obturador y su asiento. Esta guía te lleva paso a paso: toca cualquier pieza del dibujo para ver qué es.</p>
+    <div class="facts">
+      <div class="fact"><span class="mono">Pieza que falla</span><b>Válvula de descarga Fominaya</b></div>
+      <div class="fact"><span class="mono">Causa probable</span><b>Óxido y cal en la junta</b></div>
+      <div class="fact"><span class="mono">Herramientas</span><b>Ninguna (cierre de bayoneta)</b></div>
+      <div class="fact"><span class="mono">Coste</span><b>0 € · junta nueva 2–5 €</b></div>
+    </div>
+  </div>
+</header>
+
+<nav class="steps" aria-label="Pasos de la reparación">
+  <div class="wrap"><ol id="stepnav"></ol></div>
+  <div class="progress" aria-hidden="true"><i id="progressbar"></i></div>
+</nav>
+
+<main class="wrap">
+  <div class="stage">
+    <div class="diagram" id="diagram">
+      <div class="hint mono"><span>Corte de la cisterna</span><span>Toca una pieza</span></div>
+
+      <svg id="svg" viewBox="0 -80 600 640" role="img" aria-labelledby="svgtitle">
+        <title id="svgtitle">Dibujo en corte de la cisterna y la taza, con sus piezas</title>
+        <defs>
+          <linearGradient id="porcelain" x1="0" x2="1">
+            <stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f4f2ed"/><stop offset="1" stop-color="#e4e0d7"/>
+          </linearGradient>
+          <linearGradient id="bowlg" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6e2d9"/>
+          </linearGradient>
+          <linearGradient id="chrome" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#e9edf0"/><stop offset=".5" stop-color="#a9b3bb"/><stop offset="1" stop-color="#dfe4e8"/>
+          </linearGradient>
+          <clipPath id="inner"><rect x="72" y="62" width="456" height="256" rx="6"/></clipPath>
+        </defs>
+
+        <!-- floor / wall hint -->
+        <line x1="0" y1="540" x2="600" y2="540" stroke="#d9d2c3" stroke-width="2"/>
+        <rect x="0" y="-80" width="14" height="620" fill="#e7e1d4"/>
+
+        <!-- llave de paso -->
+        <g class="part" data-part="llave" tabindex="0" role="button">
+          <path d="M14 420 H148 V330" fill="none" stroke="url(#chrome)" stroke-width="12" stroke-linejoin="round"/>
+          <path d="M14 420 H148 V330" fill="none" stroke="#8b959d" stroke-width="1" />
+          <circle cx="90" cy="420" r="14" fill="#c9d0d6" stroke="#6f7a83" stroke-width="2"/>
+          <g class="handle anim">
+            <rect x="62" y="414" width="56" height="12" rx="6" fill="#c3332d"/>
+          </g>
+          <circle cx="90" cy="420" r="4" fill="#6f7a83"/>
+        </g>
+
+        <!-- bowl -->
+        <g class="part" data-part="taza" tabindex="0" role="button">
+          <path d="M44 356 H556 Q556 376 532 386 Q480 486 340 506 H260 Q120 486 68 386 Q44 376 44 356 Z" fill="url(#bowlg)" stroke="#1c2230" stroke-width="2"/>
+          <path d="M80 372 H520 Q500 382 490 392 Q440 470 336 484 H264 Q160 470 110 392 Q100 382 80 372 Z" fill="#f1eee7" stroke="#cfc8b8"/>
+          <ellipse class="bowlwater" cx="300" cy="470" rx="96" ry="15"/>
+        </g>
+
+        <!-- outlet neck -->
+        <rect x="384" y="326" width="32" height="34" fill="#e8e5de" stroke="#1c2230" stroke-width="2"/>
+
+        <!-- leak into bowl -->
+        <g class="leak">
+          <path d="M400 362 C402 400 392 436 344 462" fill="none" stroke="#3d8fcb" stroke-width="4" stroke-linecap="round"/>
+        </g>
+
+        <!-- tank -->
+        <rect x="60" y="50" width="480" height="282" rx="14" fill="url(#porcelain)" stroke="#1c2230" stroke-width="2"/>
+        <rect x="72" y="62" width="456" height="256" rx="6" fill="#edf1f3" stroke="#c9d1d6"/>
+
+        <g clip-path="url(#inner)">
+          <rect class="water anim" x="72" y="150" width="456" height="168"/>
+          <!-- sediment -->
+          <g class="sediment anim part" data-part="sedimento" tabindex="0" role="button">
+            <path d="M74 318 C110 304 140 312 170 306 C210 300 240 312 280 306 C320 300 350 310 380 308 C420 304 470 312 526 304 V318 Z" fill="#7a5532"/>
+            <g fill="#8a6239">
+              <circle cx="96" cy="300" r="3"/><circle cx="200" cy="298" r="2.5"/><circle cx="262" cy="296" r="2"/>
+              <circle cx="364" cy="306" r="2.5"/><circle cx="440" cy="306" r="2.5"/><circle cx="500" cy="296" r="3"/>
+              <circle cx="120" cy="250" r="1.8"/><circle cx="510" cy="230" r="1.8"/><circle cx="300" cy="270" r="1.6"/>
+            </g>
+            <g fill="#b58a5a" opacity=".55"><circle cx="85" cy="200" r="6"/><circle cx="515" cy="180" r="7"/><circle cx="90" cy="280" r="5"/></g>
+          </g>
+        </g>
+
+        <!-- level guides -->
+        <g class="lbl" data-steps="0">
+          <line x1="80" y1="150" x2="350" y2="150" stroke="#2f8a55" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <line x1="80" y1="112" x2="350" y2="112" stroke="#c2412d" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <g class="ok"><rect x="196" y="136" width="84" height="20" rx="4" fill="#2f8a55"/><text x="204" y="150" fill="#fff" style="font:600 12px 'IBM Plex Mono',monospace">nivel OK</text></g>
+          <g><rect x="196" y="96" width="124" height="20" rx="4" fill="#c2412d"/><text x="204" y="110" fill="#fff" style="font:600 12px 'IBM Plex Mono',monospace">tope rebosadero</text></g>
+        </g>
+
+        <!-- fill valve (grifo de llenado) -->
+        <g class="part" data-part="grifo" tabindex="0" role="button">
+          <rect x="141" y="120" width="16" height="212" fill="#1f2126"/>
+          <rect x="122" y="92" width="54" height="34" rx="7" fill="#26282e"/>
+          <rect x="128" y="98" width="12" height="4" rx="2" fill="#4a4d55"/>
+          <g class="float anim"><rect x="128" y="168" width="42" height="34" rx="6" fill="#33363d" stroke="#111"/></g>
+        </g>
+        <g class="part" data-part="regulador" tabindex="0" role="button">
+          <path d="M176 104 H236" stroke="#26282e" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="246" cy="104" r="11" fill="#3a3d44" stroke="#111"/>
+          <path d="M240 104 H252 M246 98 V110" stroke="#cfd3d8" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+
+        <!-- flush valve body (fixed base) -->
+        <g class="part" data-part="descarga" tabindex="0" role="button">
+          <rect x="356" y="112" width="88" height="196" rx="8" fill="#ffffff" fill-opacity=".55" stroke="#9aa5ad" stroke-width="2"/>
+          <path d="M370 120 V300 M430 120 V300" stroke="#b9c2c8" stroke-width="2" stroke-dasharray="2 6"/>
+          <rect x="338" y="304" width="124" height="14" rx="4" fill="#f8f8f6" stroke="#7d878e" stroke-width="2"/>
+        </g>
+        <g class="part" data-part="asiento" tabindex="0" role="button">
+          <rect x="360" y="310" width="80" height="6" rx="2" fill="#a9b3bb"/>
+          <g class="sediment anim"><circle cx="372" cy="310" r="2.4" fill="#7a5532"/><circle cx="420" cy="310" r="2" fill="#7a5532"/></g>
+        </g>
+
+        <!-- bolts -->
+        <g class="part" data-part="tornillos" tabindex="0" role="button">
+          <rect x="318" y="306" width="10" height="48" fill="#9b4a26"/>
+          <ellipse cx="323" cy="308" rx="10" ry="4" fill="#b4532a"/>
+          <rect x="472" y="306" width="10" height="48" fill="#9b4a26"/>
+          <ellipse cx="477" cy="308" rx="10" ry="4" fill="#b4532a"/>
+          <g fill="#b4532a" opacity=".5"><circle cx="333" cy="300" r="5"/><circle cx="465" cy="298" r="4"/><circle cx="486" cy="302" r="3"/></g>
+        </g>
+        <g class="drips">
+          <circle cx="323" cy="358" r="3.5" fill="#3d8fcb"/>
+          <circle cx="477" cy="358" r="3.5" fill="#3d8fcb"/>
+        </g>
+
+        <!-- red clip -->
+        <g class="part" data-part="clip" tabindex="0" role="button">
+          <rect x="440" y="176" width="14" height="30" rx="3" fill="#d23a32" stroke="#8d201b"/>
+          <rect x="443" y="184" width="8" height="2" fill="#fff" opacity=".6"/>
+          <rect x="443" y="190" width="8" height="2" fill="#fff" opacity=".6"/>
+        </g>
+
+        <!-- campana (movable) -->
+        <g class="campana anim">
+          <g class="part" data-part="campana" tabindex="0" role="button">
+            <rect x="388" y="36" width="24" height="150" fill="#fbfbf9" stroke="#7d878e" stroke-width="2"/>
+            <path d="M374 180 H426 L446 300 H354 Z" fill="#ffffff" stroke="#7d878e" stroke-width="2"/>
+            <path d="M380 196 H420 M384 220 H416" stroke="#d4d9dd" stroke-width="2"/>
+          </g>
+          <g class="part" data-part="junta" tabindex="0" role="button">
+            <rect x="354" y="300" width="92" height="9" rx="3" fill="#25272b"/>
+            <g class="sediment anim"><circle cx="366" cy="309" r="2.2" fill="#8a6239"/><circle cx="430" cy="309" r="2.6" fill="#8a6239"/><circle cx="402" cy="310" r="1.8" fill="#8a6239"/></g>
+          </g>
+          <g class="part" data-part="pulsador" tabindex="0" role="button">
+            <rect x="366" y="16" width="68" height="22" rx="7" fill="#ffffff" stroke="#1c2230" stroke-width="2"/>
+            <text x="400" y="32" text-anchor="middle" style="font:700 10px 'IBM Plex Sans',sans-serif;letter-spacing:.04em" fill="#1c2230">FOMINAYA</text>
+          </g>
+        </g>
+
+        <!-- lid -->
+        <g class="lid anim">
+          <rect x="48" y="38" width="504" height="16" rx="6" fill="url(#porcelain)" stroke="#1c2230" stroke-width="2"/>
+          <rect x="386" y="34" width="28" height="22" fill="#fbf9f4"/>
+        </g>
+
+        <!-- step labels -->
+        <g class="lbl bad" data-steps="0"><rect x="452" y="376" width="104" height="22" rx="4"/><text x="460" y="391">fuga a taza</text></g>
+        <g class="lbl" data-steps="1"><rect x="102" y="440" width="132" height="22" rx="4"/><text x="110" y="455">llave cerrada</text></g>
+        <g class="lbl warn" data-steps="2">
+          <path d="M470 -50 A34 14 0 1 0 470 -22" fill="none" stroke="#f0a326" stroke-width="3"/>
+          <path d="M466 -56 L476 -50 L466 -44 Z" fill="#f0a326"/>
+          <rect x="482" y="-48" width="96" height="22" rx="4"/><text x="490" y="-33">↺ ¼ vuelta</text>
+        </g>
+        <g class="lbl warn" data-steps="2"><rect x="460" y="208" width="76" height="22" rx="4"/><text x="468" y="223">no tocar</text></g>
+        <g class="lbl warn" data-steps="3"><rect x="456" y="178" width="110" height="22" rx="4"/><text x="464" y="193">revisa junta</text></g>
+        <g class="lbl warn" data-steps="4"><rect x="350" y="270" width="104" height="22" rx="4"/><text x="358" y="285">asiento liso</text></g>
+        <g class="lbl ok" data-steps="5"><rect x="230" y="500" width="140" height="22" rx="4"/><text x="238" y="515">taza sin color</text></g>
+        <g class="lbl warn" data-steps="6"><rect x="456" y="-62" width="132" height="22" rx="4"/><text x="464" y="-47">recambio 10–20 €</text></g>
+        <g class="lbl warn" data-steps="7"><rect x="360" y="400" width="116" height="22" rx="4"/><text x="368" y="415">¿hay humedad?</text></g>
+      </svg>
+
+      <div class="legend" id="legend" aria-label="Piezas"></div>
+      <div class="tip" id="tip" role="status"></div>
+    </div>
+
+    <section class="panel" id="panel" aria-live="polite"></section>
+  </div>
+</main>
+
+<section class="guide" id="guia">
+  <div class="wrap">
+    <div class="guide-head">
+      <div>
+        <span class="mono kicker">Versión en texto</span>
+        <h2>Guía completa, paso a paso</h2>
+      </div>
+      <button class="btn no-print" onclick="window.print()">Imprimir guía</button>
+    </div>
+    <div class="guide-grid" id="guidegrid"></div>
+  </div>
+</section>
+
+<footer class="wrap">Guía para una válvula de descarga Fominaya de pulsador simple. Si dudas o ves piezas rotas en la base, llama a un fontanero.</footer>
+
+<script>
+const PARTS = {
+  grifo:    {name:"Grifo de llenado (negro)", color:"#26282e", desc:"Rellena la cisterna después de cada descarga. El nivel está bien, por debajo del tope de la válvula de descarga.", tag:["ok","No es lo que falla"]},
+  regulador:{name:"Brazo con tornillo de cruz", color:"#3a3d44", desc:"Regula hasta dónde se llena la cisterna. No hace falta tocarlo."},
+  descarga: {name:"Válvula de descarga Fominaya", color:"#ffffff", desc:"La pieza blanca de la derecha, de pulsador simple. Aquí está el problema.", tag:["bad","Aquí está la fuga"]},
+  campana:  {name:"Campana", color:"#f4f4f2", desc:"La parte móvil de la válvula, con el pulsador. Sale con un cuarto de vuelta antihorario y tirando hacia arriba."},
+  pulsador: {name:"Pulsador", color:"#ffffff", desc:"Lleva la marca Fominaya. Tras cada descarga debe volver solo a su sitio."},
+  clip:     {name:"Clip rojo", color:"#d23a32", desc:"Parece el clip de regulación de altura o de recorrido. Déjalo como está.", tag:["warn","No tocar"]},
+  junta:    {name:"Junta del obturador", color:"#25272b", desc:"La goma plana de debajo de la campana. Si se le mete suciedad, no cierra y gotea a la taza.", tag:["bad","Sospechosa"]},
+  asiento:  {name:"Asiento", color:"#a9b3bb", desc:"El aro del fondo donde apoya la junta. Tiene que quedar liso y sin restos."},
+  sedimento:{name:"Sedimento de óxido y cal", color:"#7a5532", desc:"La causa más probable. Se mete entre la junta y el asiento y la válvula no sella.", tag:["bad","Causa probable"]},
+  tornillos:{name:"Tornillos cisterna–taza", color:"#b4532a", desc:"Unen la cisterna a la taza. Están oxidados: mira si hay humedad o gotas por fuera, debajo de la cisterna.", tag:["warn","Revisar aparte"]},
+  llave:    {name:"Llave de paso", color:"#c3332d", desc:"Suele estar en la pared, debajo de la cisterna. Ciérrala antes de empezar."},
+  taza:     {name:"Taza", color:"#ece8df", desc:"Si después de descargar sigue entrando agua, la válvula no está cerrando."}
+};
+
+const STEPS = [
+  { short:"Diagnóstico", kicker:"Antes de empezar", title:"Qué está pasando",
+    intro:"Después de tirar de la cadena sigue pasando agua a la taza hasta que, al rato, la cisterna vuelve a llenarse. Se corta pulsando otra vez y manteniendo el botón.",
+    body:[
+      "<b>Izquierda, negro: el grifo de llenado.</b> Su brazo con tornillo de cruz regula hasta dónde se llena la cisterna. El nivel está bien, bastante por debajo de la parte de arriba de la válvula de descarga, así que <b>no es lo que falla</b>.",
+      "<b>Derecha, blanco: una válvula de descarga Fominaya</b> de pulsador simple (lleva la marca en el botón). <b>Aquí está el problema.</b>",
+      "<b>El agua marrón y los restos del fondo</b> son la causa más probable. Hay mucho sedimento de óxido y cal. Cuando se mete entre la junta del obturador y su asiento, la válvula no cierra del todo y sigue goteando a la taza."
+    ],
+    callout:["warn","<b>Por qué “se arregla” pulsando y manteniendo:</b> la campana baja con más fuerza, desplaza la suciedad y sella."],
+    hl:["descarga","sedimento","junta","grifo"], state:["s-leak","s-dirtybowl"],
+    checks:["He visto que el agua sigue pasando a la taza tras descargar","El nivel de agua está por debajo del tope de la válvula"] },
+  { short:"Cerrar y vaciar", kicker:"Paso 1", title:"Cierra el agua y vacía la cisterna",
+    body:["La llave de paso suele estar en la pared, debajo de la cisterna.","Tira de la cadena y seca lo que quede con una esponja."],
+    hl:["llave"], state:["s-lidoff","s-closed","s-empty"],
+    checks:["Llave de paso cerrada","Cisterna descargada","Restos de agua secados con esponja"] },
+  { short:"Sacar campana", kicker:"Paso 2", title:"Saca la campana de la válvula Fominaya",
+    body:["Sujeta el cuerpo blanco por la base y gira la campana (la parte móvil con el pulsador) <b>un cuarto de vuelta en sentido antihorario</b>. Luego tira hacia arriba. Es un cierre de bayoneta, sin herramientas.","La pieza roja parece el clip de regulación de altura o de recorrido. <b>Déjala como está.</b>"],
+    callout:["warn","No fuerces: si no gira, comprueba que sujetas bien la base y que giras hacia la izquierda."],
+    hl:["campana","pulsador","clip","descarga"], state:["s-lidoff","s-closed","s-empty","s-lifted","s-turn"],
+    checks:["Base sujeta con una mano","Campana girada ¼ de vuelta antihoraria y extraída","El clip rojo sigue en su sitio"] },
+  { short:"Revisar junta", kicker:"Paso 3", title:"Revisa la junta del obturador",
+    intro:"Es la goma plana de la parte de abajo de la campana.",
+    body:["<b>Si está entera y flexible:</b> límpiala con agua y un cepillo. Si tiene cal, déjala unos 30 minutos en vinagre.","<b>Si está dura, deformada o agrietada:</b> cámbiala. Lleva la campana a la ferretería y pide la junta para la descarga Fominaya; cuesta unos 2–5 €."],
+    choice:{q:"¿Cómo está la junta?", opts:[
+      ["Entera y flexible","ok","Límpiala con agua y un cepillo. Si tiene cal, déjala unos 30 minutos en vinagre y vuelve a aclararla."],
+      ["Dura, deformada o agrietada","bad","Hay que cambiarla. Lleva la campana a la ferretería y pide la junta para la descarga Fominaya (unos 2–5 €)."]]},
+    hl:["junta"], state:["s-lidoff","s-closed","s-empty","s-lifted"],
+    checks:["Junta inspeccionada","Junta limpia (o comprada una nueva)"] },
+  { short:"Limpiar", kicker:"Paso 4", title:"Limpia el asiento y la cisterna",
+    body:["<b>El asiento:</b> limpia el aro donde apoya la junta, en el fondo de la cisterna, con un estropajo suave. Tiene que quedar liso, sin restos.","<b>La cisterna:</b> aprovecha para limpiarla entera. Quita los restos del fondo y frota las paredes con vinagre o un antical. Si no, la suciedad volverá a meterse en la junta."],
+    callout:["warn","Usa estropajo <b>suave</b>: si rayas el asiento, la junta no sellará bien."],
+    hl:["asiento","sedimento"], state:["s-lidoff","s-closed","s-empty","s-lifted","s-clean"],
+    checks:["Asiento liso y sin restos","Restos del fondo retirados","Paredes frotadas con vinagre o antical"] },
+  { short:"Montar y probar", kicker:"Paso 5", title:"Monta y prueba",
+    body:["Vuelve a encajar la campana con el giro de bayoneta y abre el agua.","Tira varias veces y mira que el pulsador vuelve solo y la campana baja sin engancharse.","Echa unas gotas de colorante en la cisterna. Si a los 20 minutos la taza sigue sin color, la fuga está resuelta."],
+    timer:true,
+    hl:["campana","pulsador","taza"], state:["s-lidoff","s-clean","s-dye"],
+    checks:["Campana encajada con el giro de bayoneta","Llave de paso abierta","Varias descargas: el pulsador vuelve solo","Prueba del colorante superada"] },
+  { short:"Si no se arregla", kicker:"Plan B", title:"Si no se arregla",
+    body:["Si la campana se engancha en sus guías o tiene alguna pieza rota, compra <b>solo la campana de recambio Fominaya</b> (unos 10–20 €). Encaja en la misma base sin desmontar la cisterna.","Cambiar la válvula de descarga entera sí obliga a separar la cisterna de la taza. Solo merece la pena si la base está dañada."],
+    hl:["campana","descarga"], state:["s-lidoff","s-closed","s-empty","s-lifted","s-clean"],
+    checks:[] },
+  { short:"Tornillos", kicker:"Aparte", title:"Tornillos oxidados",
+    body:["Los tornillos que unen la cisterna a la taza (las manchas de óxido junto a la válvula) están oxidados.","Mira debajo de la cisterna, por fuera. Si hay humedad o gotas, cambia los tornillos y sus juntas, que cuestan unos 5 €. Si está seco, puedes dejarlos así de momento."],
+    choice:{q:"Debajo de la cisterna, por fuera…", opts:[
+      ["Está seco","ok","Puedes dejarlos así de momento. Vuelve a mirarlo de vez en cuando."],
+      ["Hay humedad o gotas","bad","Cambia los tornillos y sus juntas (unos 5 €). Esto sí requiere cerrar el agua y vaciar la cisterna."]]},
+    hl:["tornillos"], state:["s-clean","s-drip"],
+    checks:["Revisado si hay humedad bajo la cisterna"] }
+];
+
+const STATE_CLASSES = ["s-leak","s-dirtybowl","s-lidoff","s-closed","s-empty","s-lifted","s-turn","s-clean","s-dye","s-drip"];
+const KEY = "cisterna-fominaya-v1";
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) {}
+store.checks = store.checks || {}; store.choice = store.choice || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e) {} };
+
+const $ = s => document.querySelector(s);
+const svg = $("#svg"), panel = $("#panel"), tip = $("#tip"), diagram = $("#diagram");
+let cur = 0, timerId = null, timerEnd = null;
+
+/* stepper */
+const nav = $("#stepnav");
+STEPS.forEach((s,i) => {
+  const li = document.createElement("li");
+  li.innerHTML = `<button type="button" data-i="${i}"><span class="n">${i===0?"?":i<=5?i:i===6?"B":"+"}</span>${s.short}</button>`;
+  nav.appendChild(li);
+});
+nav.addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i, true); });
+
+/* legend */
+const legend = $("#legend");
+Object.entries(PARTS).forEach(([k,p]) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.part = k;
+  b.innerHTML = `<span class="sw" style="background:${p.color}"></span>${p.name}`;
+  legend.appendChild(b);
+});
+
+function stepDone(i){
+  const c = STEPS[i].checks; if (!c.length) return false;
+  return c.every((_,j) => store.checks[`${i}-${j}`]);
+}
+function refreshNav(){
+  nav.querySelectorAll("button").forEach((b,i) => {
+    b.toggleAttribute("aria-current", i===cur); if (i===cur) b.setAttribute("aria-current","step");
+    b.classList.toggle("done", stepDone(i));
+  });
+  const total = STEPS.reduce((a,s)=>a+s.checks.length,0);
+  const done = Object.values(store.checks).filter(Boolean).length;
+  $("#progressbar").style.width = (100*done/total)+"%";
+}
+
+function go(i, scroll){
+  cur = Math.max(0, Math.min(STEPS.length-1, i));
+  const s = STEPS[cur];
+  // diagram state
+  STATE_CLASSES.forEach(c => svg.classList.remove(c));
+  s.state.forEach(c => svg.classList.add(c));
+  svg.classList.toggle("focusing", s.hl.length > 0);
+  svg.querySelectorAll(".part").forEach(p => p.classList.toggle("hl", s.hl.includes(p.dataset.part)));
+  svg.querySelectorAll(".lbl").forEach(l => l.classList.toggle("on", (l.dataset.steps||"").split(",").includes(String(cur))));
+  legend.querySelectorAll("button").forEach(b => b.classList.toggle("hl", s.hl.includes(b.dataset.part)));
+  renderPanel();
+  refreshNav();
+  history.replaceState(null, "", "#paso-"+cur);
+  const active = nav.querySelector(`[data-i="${cur}"]`);
+  active && active.scrollIntoView({block:"nearest", inline:"center", behavior:"smooth"});
+  if (scroll && window.innerWidth <= 900) diagram.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function renderPanel(){
+  const s = STEPS[cur];
+  let h = `<span class="mono">${s.kicker}</span><h2>${s.title}</h2>`;
+  if (s.intro) h += `<p class="intro">${s.intro}</p>`;
+  h += `<ul class="body">${s.body.map(b=>`<li>${b}</li>`).join("")}</ul>`;
+  if (s.callout) h += `<div class="callout ${s.callout[0]}">${s.callout[1]}</div>`;
+  if (s.choice){
+    const sel = store.choice[cur];
+    h += `<div class="choice"><p>${s.choice.q}</p><div class="btns">${s.choice.opts.map((o,j)=>`<button class="btn" type="button" data-choice="${j}" aria-pressed="${sel===j}">${o[0]}</button>`).join("")}</div>`;
+    if (sel !== undefined){ const o = s.choice.opts[sel]; h += `<div class="callout ${o[1]} verdict">${o[2]}</div>`; }
+    h += `</div>`;
+  }
+  if (s.timer){
+    h += `<div class="timer"><div><div class="clock" id="clock">20:00</div><small>Prueba del colorante</small></div>
+      <button class="btn primary" type="button" id="tstart">Iniciar 20 min</button>
+      <button class="btn" type="button" id="tok">La taza sigue sin color</button>
+      <button class="btn" type="button" id="tko">Ha aparecido color</button></div>
+      <div id="tverdict"></div>`;
+  }
+  if (s.checks.length){
+    h += `<div class="checks"><h3>Comprobado</h3>${s.checks.map((c,j)=>`<label><input type="checkbox" data-k="${cur}-${j}" ${store.checks[`${cur}-${j}`]?"checked":""}><span>${c}</span></label>`).join("")}</div>`;
+  }
+  h += `<div class="pager"><button class="btn" type="button" id="prev" ${cur===0?"disabled":""}>← Anterior</button>
+        <button class="btn primary" type="button" id="next" ${cur===STEPS.length-1?"disabled":""}>${cur===0?"Empezar la reparación →":"Siguiente →"}</button></div>`;
+  panel.innerHTML = h;
+
+  $("#prev").onclick = () => go(cur-1, true);
+  $("#next").onclick = () => go(cur+1, true);
+  panel.querySelectorAll("input[type=checkbox]").forEach(cb => cb.onchange = () => { store.checks[cb.dataset.k] = cb.checked; save(); refreshNav(); });
+  panel.querySelectorAll("[data-choice]").forEach(b => b.onclick = () => { store.choice[cur] = +b.dataset.choice; save(); renderPanel(); });
+  if (s.timer) setupTimer();
+}
+
+function fmt(ms){ const t = Math.max(0, Math.ceil(ms/1000)); return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0"); }
+function setupTimer(){
+  const clock = $("#clock"), start = $("#tstart");
+  const tick = () => {
+    const left = timerEnd - Date.now();
+    if (!$("#clock")) return;
+    $("#clock").textContent = fmt(left);
+    if (left <= 0){ clearInterval(timerId); timerId = null; timerEnd = null; $("#tstart").textContent = "Reiniciar"; $("#tverdict").innerHTML = `<div class="callout warn"><b>¡Tiempo!</b> Mira la taza: ¿tiene color?</div>`; }
+  };
+  if (timerEnd){ start.textContent = "Reiniciar"; tick(); if (!timerId) timerId = setInterval(tick, 500); }
+  start.onclick = () => { timerEnd = Date.now() + 20*60*1000; start.textContent = "Reiniciar"; $("#tverdict").innerHTML = ""; clearInterval(timerId); timerId = setInterval(tick, 500); tick(); };
+  $("#tok").onclick = () => {
+    store.checks[`${cur}-3`] = true; save(); renderPanel(); refreshNav();
+    $("#tverdict").innerHTML = `<div class="callout ok"><b>Fuga resuelta.</b> Si quieres, revisa también los tornillos oxidados.</div>`;
+  };
+  $("#tko").onclick = () => { $("#tverdict").innerHTML = `<div class="callout bad"><b>Sigue pasando agua.</b> Repasa la junta y el asiento, o mira el plan B. <button class="btn" type="button" id="toB" style="margin-left:6px">Ir al plan B →</button></div>`; $("#toB").onclick = () => go(6, true); };
+}
+
+/* tooltips */
+function showTip(key, el){
+  const p = PARTS[key]; if (!p) return;
+  tip.innerHTML = `<b>${p.name}</b>${p.desc}${p.tag?`<br><span class="tag ${p.tag[0]}">${p.tag[1]}</span>`:""}`;
+  const d = diagram.getBoundingClientRect(), r = el.getBoundingClientRect();
+  tip.classList.add("show");
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = r.left - d.left + r.width/2 - tw/2;
+  let y = r.top - d.top - th - 10;
+  if (y < 8) y = r.bottom - d.top + 10;
+  x = Math.max(8, Math.min(d.width - tw - 8, x));
+  tip.style.left = x+"px"; tip.style.top = y+"px";
+  svg.querySelectorAll(`.part[data-part="${key}"]`).forEach(n => n.classList.add("hover"));
+}
+function hideTip(){ tip.classList.remove("show"); svg.querySelectorAll(".part.hover").forEach(n => n.classList.remove("hover")); }
+
+svg.querySelectorAll(".part").forEach(el => {
+  el.setAttribute("aria-label", PARTS[el.dataset.part].name);
+  el.addEventListener("pointerenter", () => showTip(el.dataset.part, el));
+  el.addEventListener("pointerleave", hideTip);
+  el.addEventListener("focus", () => showTip(el.dataset.part, el));
+  el.addEventListener("blur", hideTip);
+  el.addEventListener("click", e => { e.stopPropagation(); showTip(el.dataset.part, el); });
+});
+legend.querySelectorAll("button").forEach(b => {
+  const target = () => svg.querySelector(`.part[data-part="${b.dataset.part}"]`);
+  b.addEventListener("pointerenter", () => showTip(b.dataset.part, target()));
+  b.addEventListener("pointerleave", hideTip);
+  b.addEventListener("focus", () => showTip(b.dataset.part, target()));
+  b.addEventListener("blur", hideTip);
+  b.addEventListener("click", () => showTip(b.dataset.part, target()));
+});
+document.addEventListener("click", e => { if (!e.target.closest(".part,.legend")) hideTip(); });
+
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input,textarea")) return;
+  if (e.key === "ArrowRight") go(cur+1);
+  if (e.key === "ArrowLeft") go(cur-1);
+  if (e.key === "Escape") hideTip();
+});
+
+/* text guide */
+$("#guidegrid").innerHTML = STEPS.map(s => `<article><span class="mono">${s.kicker}</span><h3>${s.title}</h3>${s.intro?`<p>${s.intro}</p>`:""}<ul>${s.body.map(b=>`<li>${b}</li>`).join("")}</ul>${s.callout?`<p><em>${s.callout[1]}</em></p>`:""}</article>`).join("");
+
+const m = location.hash.match(/paso-(\d)/);
+go(m ? +m[1] : 0);
+</script>
+</body>
+</html>
